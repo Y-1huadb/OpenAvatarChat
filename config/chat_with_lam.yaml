@@ -48,6 +48,8 @@ default:
         api_url: 'http://127.0.0.1:11434/v1' # ollama
         # api_url: 'https://generativelanguage.googleapis.com/v1beta/openai/'
         api_key: "ollama" # default=os.getenv("DASHSCOPE_API_KEY")
+        # rag_data: "/home/loring/Documents/DigitialHuman/OpenAvatarChat/data" # rebuild rag_model if rag_data is not empty
+        rag_model: "/home/loring/Documents/DigitialHuman/OpenAvatarChat/src/handlers/rag/rag_model" # enable rag if rag_model is not empty
       # Dify:
       #   enabled: True
       #   module: llm/dify/llm_handler_dify

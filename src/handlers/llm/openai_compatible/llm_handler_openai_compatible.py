@@ -15,7 +15,7 @@ from chat_engine.data_models.chat_data_type import ChatDataType
 from chat_engine.contexts.session_context import SessionContext
 from chat_engine.data_models.runtime_data.data_bundle import DataBundle, DataBundleDefinition, DataBundleEntry
 from handlers.llm.openai_compatible.chat_history_manager import ChatHistory, HistoryMessage
-
+# from handlers.rag.rag_handler import HandlerRAG
 
 class LLMConfig(HandlerBaseConfigModel, BaseModel):
     model_name: str = Field(default="qwen-plus")
@@ -24,6 +24,8 @@ class LLMConfig(HandlerBaseConfigModel, BaseModel):
     api_url: str = Field(default=None)
     enable_video_input: bool = Field(default=False)
     history_length: int = Field(default=20)
+    rag_data: Optional[str] = Field(default=None)
+    rag_model: Optional[str] = Field(default=None)
 
 
 class LLMContext(HandlerContext):
@@ -46,6 +48,14 @@ class LLMContext(HandlerContext):
 class HandlerLLM(HandlerBase, ABC):
     def __init__(self):
         super().__init__()
+        # self.rag_model = 'src/handlers/rag/rag_model'
+        # if not os.path.exists(self.rag_model):
+        #     build_chroma_index(
+        #         folder="data",
+        #         persist_dir=self.rag_model,
+        #     )
+        # self.rag_model = load_chroma_index(self.rag_model)
+
 
     def get_handler_info(self) -> HandlerBaseInfo:
         return HandlerBaseInfo(
@@ -80,6 +90,12 @@ class HandlerLLM(HandlerBase, ABC):
                 error_message = 'api_key is required in config/xxx.yaml, when use handler_llm'
                 logger.error(error_message)
                 raise ValueError(error_message)
+            
+            # self.rag_model = HandlerRAG(
+            #     rag_data=handler_config.rag_data,
+            #     rag_model=handler_config.rag_model
+            #     )
+            
 
     def create_context(self, session_context, handler_config=None):
         if not isinstance(handler_config, LLMConfig):
@@ -129,8 +145,17 @@ class HandlerLLM(HandlerBase, ABC):
         if len(chat_text) < 1:
             return
         logger.info(f'llm input {context.model_name} {chat_text} ')
+
+        # docs = self.rag_model.retrieve_docs(chat_text, k=3, max_chars=10000)
+        # if docs and len(docs) > 0:
+        #     context.system_prompt['content'] += "\n\n检索到以下相关文档内容，请结合这些内容来回答用户的问题：\n"
+        #     context.system_prompt['content'] += docs
+
+        # print("RAG Docs for prompt:", docs)
+
         current_content = context.history.generate_next_messages(chat_text, 
                                                                  [context.current_image] if context.current_image is not None else [])
+
         logger.debug(f'llm input {context.model_name} {current_content} ')
         try:
             completion = context.client.chat.completions.create(
