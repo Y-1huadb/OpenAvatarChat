@@ -21,6 +21,8 @@ venv.bak/
 ssl_certs/localhost.crt
 ssl_certs/localhost.key
 
+data/
+
 **/sample_output.mp4
 results
 
